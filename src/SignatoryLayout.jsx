@@ -7,11 +7,19 @@ const navTabs = [
   { id: 'SIG5', label: 'Cohort Overview', badge: 'CHAIR' },
 ];
 
-export default function SignatoryLayout({ activePage, onSelectPage, profile, children }) {
+export default function SignatoryLayout({
+  activePage,
+  onSelectPage,
+  profile,
+  notifications,
+  onAddNotification,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
+  children,
+}) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [filterTab, setFilterTab] = useState('All');
-  const [notifications, setNotifications] = useState([]);
 
   const unreadCount = notifications.filter((notification) => notification.unread).length;
   const notificationTabs = [
@@ -21,23 +29,14 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
   const profileInitials = `${profile.firstName[0]}${profile.lastName[0]}`.toUpperCase();
 
   const addSampleNotification = () => {
-    setNotifications((current) => [
-      {
-        id: crypto.randomUUID(),
-        title: 'New Requirement Submitted',
-        desc: 'A student has submitted a new item awaiting your Program Chair verification.',
-        time: 'Just now',
-        group: 'TODAY',
-        unread: true,
-      },
-      ...current,
-    ]);
+    onAddNotification({
+      title: 'New Requirement Submitted',
+      desc: 'A student has submitted a new item awaiting your Program Chair verification.',
+    });
   };
 
   const markAllAsRead = () => {
-    setNotifications((current) =>
-      current.map((notification) => ({ ...notification, unread: false })),
-    );
+    onMarkAllNotificationsRead();
   };
 
   const displayedNotifications = notifications.filter(
@@ -71,7 +70,7 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
             display: 'grid',
             placeItems: 'center',
             fontWeight: 'bold',
-            color: '#293B2A',
+            color: '#2E3D28',
             fontSize: '0.8rem'
           }}>
             IC
@@ -84,8 +83,8 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
 
         {/* Center: Main Pill Navigation */}
         <nav className="signatory-nav" style={{
-          backgroundColor: '#293B2A',
-          padding: '0.35rem',
+          backgroundColor: '#2E3D28',
+          padding: '0.55rem',
           borderRadius: '40px',
           display: 'flex',
           alignItems: 'center',
@@ -98,33 +97,46 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
                 key={tab.id}
                 onClick={() => onSelectPage(tab.id)}
                 style={{
-                  backgroundColor: isActive ? '#51664C' : 'transparent',
+                  backgroundColor: 'transparent',
                   color: isActive ? '#FFFFFF' : '#B6C798',
                   border: 'none',
-                  padding: '0.55rem 1.2rem',
+                  padding: 0,
                   borderRadius: '30px',
-                  fontWeight: isActive ? '700' : '500',
+                  fontWeight: '500',
                   fontSize: '0.82rem',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '0.4rem',
+                  justifyContent: 'center',
                   transition: 'all 0.15s ease'
                 }}
               >
-                {tab.label}
-                {tab.badge && (
-                  <span style={{
-                    backgroundColor: '#91A778',
-                    color: '#293B2A',
-                    fontSize: '0.6rem',
-                    fontWeight: '800',
-                    padding: '0.1rem 0.4rem',
-                    borderRadius: '8px'
-                  }}>
-                    {tab.badge}
-                  </span>
-                )}
+                <span style={{
+                  backgroundColor: isActive ? '#51664C' : 'transparent',
+                  borderRadius: '30px',
+                  padding: '0.55rem 0.75rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.4rem',
+                  width: '12rem',
+                  whiteSpace: 'nowrap',
+                  transition: 'background-color 0.15s ease'
+                }}>
+                  {tab.label}
+                  {tab.badge && (
+                    <span style={{
+                      backgroundColor: '#91A778',
+                      color: '#293B2A',
+                      fontSize: '0.6rem',
+                      fontWeight: '800',
+                      padding: '0.1rem 0.4rem',
+                      borderRadius: '8px'
+                    }}>
+                      {tab.badge}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })}
@@ -143,10 +155,11 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
               setShowProfileMenu(false);
             }}
             style={{
-              width: 40,
-              height: 40,
+              width: 48,
+              height: 48,
               borderRadius: '50%',
               backgroundColor: '#FFFFFF',
+              color: '#2E3D28',
               border: 'none',
               display: 'grid',
               placeItems: 'center',
@@ -154,6 +167,20 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
               position: 'relative'
             }}
           >
+            <svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+              <path d="M10 21h4" />
+            </svg>
             {unreadCount > 0 && (
               <span style={{
                 position: 'absolute',
@@ -180,9 +207,10 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
             onClick={() => setShowProfileMenu(!showProfileMenu)}
             aria-expanded={showProfileMenu}
             style={{
-              backgroundColor: '#293B2A',
+              backgroundColor: '#2E3D28',
               color: '#FFF',
-              padding: '0.3rem 0.9rem 0.3rem 0.4rem',
+              padding: '0.5rem 1rem 0.5rem 0.5rem',
+              minHeight: 56,
               border: 'none',
               borderRadius: '30px',
               display: 'flex',
@@ -192,11 +220,11 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
             }}
           >
             <div style={{
-              width: 32,
-              height: 32,
+              width: 40,
+              height: 40,
               borderRadius: '50%',
               backgroundColor: '#FFF',
-              color: '#293B2A',
+              color: '#2E3D28',
               display: 'grid',
               placeItems: 'center',
               fontWeight: 'bold',
@@ -321,7 +349,7 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
                       aria-pressed={filterTab === tab.label}
                       onClick={() => setFilterTab(tab.label)}
                       style={{
-                        backgroundColor: filterTab === tab.label ? '#293B2A' : 'transparent',
+                        backgroundColor: filterTab === tab.label ? '#2E3D28' : 'transparent',
                         color: filterTab === tab.label ? '#FFF' : '#29352A',
                         border: 'none',
                         padding: '0.3rem 0.8rem',
@@ -360,22 +388,14 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
                 <NotificationGroup
                   title="TODAY"
                   items={todayList}
-                  onMarkAsRead={(id) => setNotifications((current) =>
-                    current.map((notification) =>
-                      notification.id === id ? { ...notification, unread: false } : notification,
-                    ),
-                  )}
+                  onMarkAsRead={onMarkNotificationRead}
                 />
               )}
               {yesterdayList.length > 0 && (
                 <NotificationGroup
                   title="YESTERDAY"
                   items={yesterdayList}
-                  onMarkAsRead={(id) => setNotifications((current) =>
-                    current.map((notification) =>
-                      notification.id === id ? { ...notification, unread: false } : notification,
-                    ),
-                  )}
+                  onMarkAsRead={onMarkNotificationRead}
                 />
               )}
               {displayedNotifications.length === 0 && (
@@ -394,7 +414,7 @@ export default function SignatoryLayout({ activePage, onSelectPage, profile, chi
                 onClick={addSampleNotification}
                 style={{
                   width: '100%',
-                  backgroundColor: '#293B2A',
+                  backgroundColor: '#2E3D28',
                   color: '#FFF',
                   border: 'none',
                   padding: '0.55rem',
@@ -443,7 +463,7 @@ function NotificationGroup({ title, items, onMarkAsRead }) {
                 <span style={{ fontWeight: '700', fontSize: '0.82rem', color: '#29352A', lineHeight: 1.2 }}>
                   {item.title}
                 </span>
-                {item.unread && <span aria-label="Unread" style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#293B2A', flexShrink: 0, marginTop: 4 }} />}
+                {item.unread && <span aria-label="Unread" style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#2E3D28', flexShrink: 0, marginTop: 4 }} />}
               </span>
               <span style={{ display: 'block', margin: '0.3rem 0 0.4rem', fontSize: '0.74rem', color: '#51664C', lineHeight: 1.35 }}>
                 {item.desc}

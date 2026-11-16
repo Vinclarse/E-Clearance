@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
-export default function SIG2() {
+export default function SIG2({ students, onUpdateStudent }) {
   const [search, setSearch] = useState('');
   const [selectedProgram, setSelectedProgram] = useState('All Programs');
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [inspectingStudent, setInspectingStudent] = useState(null);
 
-  const [students, setStudents] = useState([]);
   const pageSize = 8;
 
   const updateStudentStatus = (id, newStatus) => {
-    setStudents(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
+    const student = students.find((item) => item.id === id);
+    if (newStatus === 'Cleared' && student?.status === 'Deficiency') return;
+    onUpdateStudent(id, { status: newStatus });
     setInspectingStudent(null);
   };
 
@@ -84,7 +85,7 @@ export default function SIG2() {
                   padding: '0.5rem 0.8rem',
                   borderRadius: '10px',
                   border: 'none',
-                  backgroundColor: selectedStatus === st.id ? '#293B2A' : 'transparent',
+                  backgroundColor: selectedStatus === st.id ? '#2E3D28' : 'transparent',
                   color: selectedStatus === st.id ? '#FFF' : '#29352A',
                   fontSize: '0.8rem',
                   fontWeight: selectedStatus === st.id ? '700' : '500',
@@ -99,7 +100,7 @@ export default function SIG2() {
         </div>
 
         {/* Stage Requirement Card */}
-        <div style={{ backgroundColor: '#293B2A', color: '#FFF', borderRadius: '20px', padding: '1.2rem' }}>
+        <div style={{ backgroundColor: '#2E3D28', color: '#FFF', borderRadius: '20px', padding: '1.2rem' }}>
           <small style={{ color: '#B6C798', fontSize: '0.65rem' }}>YOUR STAGE</small>
           <h4 style={{ margin: '0.3rem 0 0.6rem 0', fontSize: '0.95rem' }}>Step 4 - Program Chair Approval</h4>
           <p style={{ fontSize: '0.75rem', color: '#DCE5D2', margin: 0, lineHeight: 1.4 }}>
@@ -197,22 +198,26 @@ export default function SIG2() {
                 <td style={{ textAlign: 'right' }}>
                   <div style={{ display: 'flex', gap: '0.3rem', justifyContent: 'flex-end' }}>
                     <button
+                      type="button"
+                      disabled={st.status === 'Cleared' || st.status === 'Deficiency'}
                       onClick={() => updateStudentStatus(st.id, 'Cleared')}
                       style={{
-                        backgroundColor: st.status === 'Cleared' ? '#E2E7DC' : '#293B2A',
-                        color: st.status === 'Cleared' ? '#74806E' : '#FFF',
+                        backgroundColor: st.status === 'Cleared' || st.status === 'Deficiency' ? '#E2E7DC' : '#2E3D28',
+                        color: st.status === 'Cleared' || st.status === 'Deficiency' ? '#74806E' : '#FFF',
                         border: 'none',
                         padding: '0.35rem 0.7rem',
                         borderRadius: '14px',
                         fontWeight: '700',
                         fontSize: '0.75rem',
-                        cursor: 'pointer'
+                        cursor: st.status === 'Cleared' || st.status === 'Deficiency' ? 'not-allowed' : 'pointer'
                       }}
                     >
-                      {st.status === 'Cleared' ? 'Cleared' : 'Approve'}
+                      {st.status === 'Cleared' ? 'Cleared' : st.status === 'Deficiency' ? 'Locked' : 'Approve'}
                     </button>
 
                     <button
+                      type="button"
+                      disabled={st.status === 'Cleared'}
                       onClick={() => updateStudentStatus(st.id, 'Deficiency')}
                       style={{
                         backgroundColor: '#FFF',
@@ -222,7 +227,8 @@ export default function SIG2() {
                         borderRadius: '14px',
                         fontWeight: '700',
                         fontSize: '0.75rem',
-                        cursor: 'pointer'
+                        cursor: st.status === 'Cleared' ? 'not-allowed' : 'pointer',
+                        opacity: st.status === 'Cleared' ? 0.5 : 1
                       }}
                     >
                       Flag
@@ -284,7 +290,7 @@ export default function SIG2() {
                   height: 28,
                   borderRadius: '6px',
                   border: 'none',
-                  backgroundColor: activePage === page ? '#293B2A' : '#EDF1E8',
+                  backgroundColor: activePage === page ? '#2E3D28' : '#EDF1E8',
                   color: activePage === page ? '#FFF' : '#29352A',
                   fontWeight: '700',
                   cursor: 'pointer'
@@ -341,7 +347,21 @@ export default function SIG2() {
 
             <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
               <button onClick={() => setInspectingStudent(null)} style={{ border: 'none', backgroundColor: '#EDF1E8', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer' }}>Close</button>
-              <button onClick={() => updateStudentStatus(inspectingStudent.id, 'Cleared')} style={{ border: 'none', backgroundColor: '#293B2A', color: '#FFF', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer' }}>Approve Sign-Off</button>
+              <button
+                type="button"
+                disabled={inspectingStudent.status === 'Deficiency' || inspectingStudent.status === 'Cleared'}
+                onClick={() => updateStudentStatus(inspectingStudent.id, 'Cleared')}
+                style={{
+                  border: 'none',
+                  backgroundColor: inspectingStudent.status === 'Deficiency' || inspectingStudent.status === 'Cleared' ? '#E2E7DC' : '#2E3D28',
+                  color: inspectingStudent.status === 'Deficiency' || inspectingStudent.status === 'Cleared' ? '#74806E' : '#FFF',
+                  padding: '0.5rem 1rem',
+                  borderRadius: '8px',
+                  cursor: inspectingStudent.status === 'Deficiency' || inspectingStudent.status === 'Cleared' ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {inspectingStudent.status === 'Deficiency' ? 'Resolve Deficiency First' : inspectingStudent.status === 'Cleared' ? 'Already Cleared' : 'Approve Sign-Off'}
+              </button>
             </div>
           </div>
         </div>

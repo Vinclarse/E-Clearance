@@ -1,9 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
   color-scheme: light;
   --green-950: #243425;
-  --green-900: #293b2a;
+  --green-900: #2e3d28;
   --green-800: #344a34;
   --green-700: #51664c;
   --green-500: #91a778;
@@ -81,7 +81,7 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  font-family: Manrope, sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -233,7 +233,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: Manrope, sans-serif;
+  font-family: "DM Sans", sans-serif;
   line-height: 1.25;
 }
 
@@ -736,7 +736,7 @@ h1 {
   width: fit-content;
   align-items: center;
   gap: 0.65rem;
-  font-family: Manrope, sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-size: 0.95rem;
   font-weight: 800;
 }

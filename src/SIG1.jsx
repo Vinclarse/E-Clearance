@@ -1,14 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import statusApproved from './assets/status-approved.svg';
 
-export default function SIG1({ profile, onNavigateToQueue }) {
-  const [queue, setQueue] = useState([]);
+export default function SIG1({ profile, students, onUpdateStudent, onNavigateToQueue }) {
+  const queue = students.map((student) => ({
+    ...student,
+    course: student.program,
+    status: student.status === 'Cleared' ? 'Approved' : student.status,
+    statusColor: student.status === 'Cleared' ? '#E5F3E8' : student.status === 'Deficiency' ? '#FAE8E5' : student.status === 'Under Review' ? '#E2F1F7' : '#FFF3DC',
+    textColor: student.status === 'Cleared' ? '#458469' : student.status === 'Deficiency' ? '#AA5757' : student.status === 'Under Review' ? '#3E7E9C' : '#A77218',
+  }));
   const [currentTime, setCurrentTime] = useState(() => new Date());
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const [approvedCount, setApprovedCount] = useState(0);
-  const [pendingCount, setPendingCount] = useState(0);
   const [activity, setActivity] = useState([]);
+  const pageSize = 5;
+  const pageCount = Math.max(1, Math.ceil(queue.length / pageSize));
+  const activePage = Math.min(currentPage, pageCount);
+  const firstRecord = queue.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
+  const lastRecord = Math.min(activePage * pageSize, queue.length);
+  const paginatedQueue = queue.slice((activePage - 1) * pageSize, activePage * pageSize);
+  const approvedCount = queue.filter((student) => student.status === 'Approved').length;
+  const pendingCount = queue.filter((student) => student.status === 'Pending' || student.status === 'Under Review').length;
   const activeDeficiencies = queue.filter((student) => student.status === 'Deficiency').length;
-  const pendingSettlementProofs = queue.filter((student) => student.proof === true).length;
+  const pendingSettlementProofs = queue.filter((student) => student.proofStatus === 'submitted').length;
   const hour = currentTime.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
@@ -21,9 +35,7 @@ export default function SIG1({ profile, onNavigateToQueue }) {
     const student = queue.find((item) => item.id === studentId);
     if (!student || student.status === 'Approved') return;
 
-    setQueue(prev => prev.map(item => item.id === studentId ? { ...item, status: 'Approved', statusColor: '#E5F3E8', textColor: '#458469' } : item));
-    setApprovedCount(c => c + 1);
-    setPendingCount(c => Math.max(0, c - 1));
+    onUpdateStudent(studentId, { status: 'Cleared' });
     setActivity((current) => [
       {
         id: `${studentId}-${Date.now()}`,
@@ -71,9 +83,9 @@ export default function SIG1({ profile, onNavigateToQueue }) {
           <StatCard
             title="Total Approved"
             value={approvedCount}
-            sub="78% of assigned students"
+            sub={`of ${students.length} assigned students`}
             accent="#458469"
-            icon="✅"
+            image={statusApproved}
           />
 
         </div>
@@ -101,7 +113,7 @@ export default function SIG1({ profile, onNavigateToQueue }) {
               </tr>
             </thead>
             <tbody>
-              {queue.map((student) => (
+              {paginatedQueue.map((student) => (
                 <tr key={student.id} style={{ borderBottom: '1px solid #F6F8F4' }}>
                   <td style={{ padding: '0.85rem 0' }}>
                     <div style={{ fontWeight: '700', color: '#29352A' }}>{student.name}</div>
@@ -129,7 +141,7 @@ export default function SIG1({ profile, onNavigateToQueue }) {
                       <button
                         onClick={() => handleApprove(student.id)}
                         style={{
-                          backgroundColor: student.status === 'Under Review' ? '#E2E7DC' : '#293B2A',
+                          backgroundColor: student.status === 'Under Review' ? '#E2E7DC' : '#2E3D28',
                           color: student.status === 'Under Review' ? '#29352A' : '#FFF',
                           border: 'none',
                           padding: '0.45rem 1rem',
@@ -148,6 +160,65 @@ export default function SIG1({ profile, onNavigateToQueue }) {
             </tbody>
           </table>
           </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem', fontSize: '0.78rem', color: '#74806E' }}>
+            <span>Showing {firstRecord}–{lastRecord} of {queue.length} records</span>
+            <nav aria-label="Queue pagination" style={{ display: 'flex', gap: '0.3rem' }}>
+              <button
+                type="button"
+                aria-label="Previous page"
+                disabled={activePage === 1}
+                onClick={() => setCurrentPage(activePage - 1)}
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: '6px',
+                  border: 'none',
+                  backgroundColor: '#EDF1E8',
+                  color: activePage === 1 ? '#929B8C' : '#29352A',
+                  cursor: activePage === 1 ? 'not-allowed' : 'pointer',
+                }}
+              >
+                ‹
+              </button>
+              {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => (
+                <button
+                  key={page}
+                  type="button"
+                  aria-current={activePage === page ? 'page' : undefined}
+                  onClick={() => setCurrentPage(page)}
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: '6px',
+                    border: 'none',
+                    backgroundColor: activePage === page ? '#2E3D28' : '#EDF1E8',
+                    color: activePage === page ? '#FFF' : '#29352A',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {page}
+                </button>
+              ))}
+              <button
+                type="button"
+                aria-label="Next page"
+                disabled={activePage === pageCount}
+                onClick={() => setCurrentPage(activePage + 1)}
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: '6px',
+                  border: 'none',
+                  backgroundColor: '#EDF1E8',
+                  color: activePage === pageCount ? '#929B8C' : '#29352A',
+                  cursor: activePage === pageCount ? 'not-allowed' : 'pointer',
+                }}
+              >
+                ›
+              </button>
+            </nav>
+          </div>
         </div>
 
       </div>
@@ -156,25 +227,25 @@ export default function SIG1({ profile, onNavigateToQueue }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
         
         {/* Welcome Banner */}
-        <div style={{ backgroundColor: '#293B2A', color: '#FFF', borderRadius: '24px', padding: '1.5rem' }}>
+        <div style={{ backgroundColor: '#2E3D28', color: '#FFF', borderRadius: '20px', padding: '1.2rem', height: '9rem' }}>
           <div style={{ fontSize: '0.65rem', color: '#B6C798', letterSpacing: '0.05em', fontWeight: '800' }}>
             1ST SEMESTER, AY 2026-2027 • SEMESTRAL CLEARANCE
           </div>
-          <h2 style={{ fontSize: '1.35rem', margin: '0.6rem 0 0.4rem 0', letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: '0.9rem', margin: '0.2rem 0', letterSpacing: '-0.02em' }}>
             {greeting}, {profile.title} {profile.lastName}
           </h2>
-          <p style={{ fontSize: '0.82rem', color: '#DCE5D2', margin: '0 0 1.2rem 0' }}>
+          <p style={{ fontSize: '0.68rem', color: '#DCE5D2', margin: '0 0 0.4rem 0' }}>
             You have {pendingCount} students waiting at Step 4.
           </p>
           <button
             onClick={onNavigateToQueue}
             style={{
-              backgroundColor: '#51664C',
-              color: '#FFF',
+              backgroundColor: '#A9B887',
+              color: '#2E3D28',
               border: 'none',
-              padding: '0.55rem 1.1rem',
+              padding: '0.3rem 0.6rem',
               borderRadius: '20px',
-              fontSize: '0.78rem',
+              fontSize: '0.65rem',
               fontWeight: '700',
               cursor: 'pointer'
             }}
@@ -208,12 +279,12 @@ export default function SIG1({ profile, onNavigateToQueue }) {
   );
 }
 
-function StatCard({ title, value, sub, accent, icon }) {
+function StatCard({ title, value, sub, accent, icon, image }) {
   return (
     <div style={{ backgroundColor: '#FFFFFF', borderRadius: '20px', padding: '1.2rem', position: 'relative', boxShadow: '0 4px 14px rgba(0,0,0,0.03)', borderLeft: `5px solid ${accent}` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: '#74806E', fontWeight: '700' }}>
         <span>{title}</span>
-        <span>{icon}</span>
+        <span>{image ? <img src={image} alt="" aria-hidden="true" style={{ width: 18, height: 18 }} /> : icon}</span>
       </div>
       <div style={{ fontSize: '2rem', fontWeight: '800', color: '#29352A', margin: '0.4rem 0 0.1rem 0' }}>{value}</div>
       <div style={{ fontSize: '0.72rem', color: accent, fontWeight: '700' }}>{sub}</div>
